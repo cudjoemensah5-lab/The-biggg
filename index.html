@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE BIG SIXX - UPSA Results Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--bg:#f0f2f0;--white:#fff;--teal:#0d7377;--teal2:#0a5a5e;--teal-light:#e8f5f5;--text:#1a1a2e;--text2:#4a5568;--gray:#718096;--border:#e2e8f0;--red:#e53e3e;--orange:#dd6b20;--green:#2f855a;--gold:#b7791f;}
+body{font-family:'Montserrat',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+.screen{display:none;min-height:100vh;flex-direction:column;}
+.screen.active{display:flex;}
+#toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(80px);background:var(--text);color:#fff;border-radius:20px;padding:.6rem 1.3rem;font-size:.78rem;font-weight:600;z-index:99999;transition:transform .3s;white-space:nowrap;box-shadow:0 4px 15px rgba(0,0,0,.2);}
+#toast.show{transform:translateX(-50%) translateY(0);}
+#toast.ok{background:var(--teal);}
+#toast.er{background:var(--red);}
+#loading{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;}
+.spin{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--teal);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.topbar{background:var(--white);border-bottom:1px solid var(--border);padding:11px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.06);flex-wrap:wrap;gap:6px;}
+.t-left{display:flex;align-items:center;gap:8px;}
+.t-logo{width:34px;height:34px;border-radius:50%;object-fit:cover;flex-shrink:0;}
+.t-name{font-weight:700;font-size:.88rem;color:var(--text);}
+.t-name span{color:var(--teal);}
+.t-badge{background:var(--teal-light);color:var(--teal);font-size:.6rem;font-weight:700;padding:3px 8px;border-radius:4px;letter-spacing:.05em;text-transform:uppercase;}
+.t-right{display:flex;gap:5px;flex-wrap:wrap;}
+.tbtn{background:var(--bg);border:1.5px solid var(--border);border-radius:8px;padding:5px 12px;font-size:.7rem;font-weight:600;cursor:pointer;font-family:'Montserrat',sans-serif;color:var(--text2);}
+.autosave{font-size:.62rem;color:var(--gray);display:flex;align-items:center;gap:3px;}
+.autosave::before{content:'*';color:#48bb78;font-size:.6rem;}
+#landing{align-items:center;justify-content:flex-start;padding:2rem 1rem;background:var(--bg);}
+.land-wrap{width:100%;max-width:460px;margin:0 auto;}
+.land-hdr{text-align:center;margin-bottom:1.5rem;}
+.land-logo{width:80px;height:80px;border-radius:50%;object-fit:cover;margin:0 auto .8rem;display:block;box-shadow:0 4px 15px rgba(13,115,119,.3);}
+.land-brand{font-size:1.4rem;font-weight:800;color:var(--text);}
+.land-brand span{color:var(--teal);}
+.land-uni{font-size:.73rem;color:var(--gray);margin-bottom:.7rem;}
+.land-pill{display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--teal);border-radius:20px;padding:3px 12px;font-size:.65rem;font-weight:700;color:var(--teal);margin-bottom:.8rem;}
+.land-pill::before{content:'*';font-size:.5rem;}
+.land-h1{font-size:2.5rem;font-weight:900;color:var(--text);line-height:1.05;margin-bottom:.3rem;}
+.land-h1 span{color:var(--teal);}
+.land-conn{font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--gray);margin-bottom:1.5rem;}
+.land-cards{display:flex;flex-direction:column;gap:.7rem;}
+.land-card{background:var(--white);border-radius:18px;padding:1.3rem 1.3rem 1.7rem;cursor:pointer;box-shadow:0 2px 12px rgba(0,0,0,.06);display:flex;align-items:flex-start;gap:.9rem;position:relative;border:1.5px solid transparent;}
+.land-card:active{border-color:var(--teal);background:var(--teal-light);}
+.land-card-arr{position:absolute;bottom:.9rem;right:.9rem;color:var(--border);font-size:.85rem;}
+.lc-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;background:rgba(13,115,119,.1);}
+.lc-tag{font-size:.62rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);margin-bottom:.2rem;}
+.lc-title{font-size:1rem;font-weight:800;color:var(--text);margin-bottom:.2rem;}
+.lc-desc{font-size:.72rem;color:var(--gray);line-height:1.5;}
+.land-foot{text-align:center;margin-top:1.2rem;padding-bottom:2rem;font-size:.65rem;color:var(--gray);display:flex;align-items:center;justify-content:center;gap:.5rem;}
+.auth-wrap{margin:auto;width:100%;max-width:360px;padding:2rem 1rem;}
+.auth-box{background:var(--white);border-radius:20px;padding:2rem;box-shadow:0 4px 20px rgba(0,0,0,.08);}
+.back-btn{display:flex;align-items:center;gap:.4rem;color:var(--gray);font-size:.78rem;cursor:pointer;margin-bottom:1.3rem;font-weight:600;}
+.auth-ttl{font-size:1.3rem;font-weight:800;margin-bottom:.25rem;color:var(--text);}
+.auth-sub{font-size:.75rem;color:var(--gray);margin-bottom:1.4rem;line-height:1.5;}
+.field{margin-bottom:1rem;}
+.field label{display:block;font-size:.65rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.35rem;}
+.field input{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:12px;padding:.8rem 1rem;font-size:.88rem;font-family:'Montserrat',sans-serif;color:var(--text);outline:none;transition:all .2s;}
+.field input:focus{border-color:var(--teal);background:#fff;}
+.field input::placeholder{color:var(--gray);opacity:.5;}
+.btn-main{width:100%;background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff;border:none;border-radius:12px;padding:.88rem;font-size:.9rem;font-weight:700;font-family:'Montserrat',sans-serif;cursor:pointer;margin-top:.3rem;box-shadow:0 3px 12px rgba(13,115,119,.3);}
+.btn-main:disabled{opacity:.5;cursor:not-allowed;}
+.err-box{background:rgba(229,62,62,.07);border:1px solid rgba(229,62,62,.2);border-radius:10px;padding:.6rem .9rem;font-size:.73rem;color:var(--red);margin-top:.8rem;display:none;}
+.pin-dots{display:flex;gap:.5rem;justify-content:center;margin-bottom:1.3rem;}
+.pin-dot{width:13px;height:13px;border-radius:50%;border:2px solid var(--teal);transition:background .15s;}
+.pin-dot.on{background:var(--teal);}
+.pin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;}
+.pk{background:var(--bg);border:1.5px solid var(--border);border-radius:12px;padding:.88rem;font-size:1rem;font-weight:700;cursor:pointer;font-family:'Montserrat',sans-serif;color:var(--text);}
+.pk:active{background:var(--teal);color:#fff;border-color:var(--teal);}
+.pk.del{color:var(--red);}
+.content{padding:1rem;flex:1;max-width:680px;width:100%;margin:0 auto;}
+.card{background:var(--white);border-radius:18px;padding:1.4rem;margin-bottom:1rem;box-shadow:0 2px 16px rgba(0,0,0,.05);border:1px solid var(--border);}
+.card-hd{display:flex;align-items:center;gap:.6rem;margin-bottom:1rem;}
+.sec-num{width:28px;height:28px;background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;flex-shrink:0;box-shadow:0 2px 8px rgba(13,115,119,.3);}
+.card-ttl{font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--text);}
+.card-badge{margin-left:auto;background:var(--teal-light);color:var(--teal);font-size:.62rem;font-weight:700;padding:3px 10px;border-radius:20px;}
+.gp{display:inline-block;padding:2px 7px;border-radius:5px;font-size:.62rem;font-weight:700;}
+.gp-exc{background:rgba(47,133,90,.12);color:var(--green);}
+.gp-good{background:rgba(13,115,119,.1);color:var(--teal);}
+.gp-pass{background:rgba(221,107,32,.1);color:var(--orange);}
+.gp-fail{background:rgba(229,62,62,.1);color:var(--red);}
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-bottom:.8rem;}
+.chart-card{background:var(--white);border-radius:16px;padding:1rem;box-shadow:0 2px 10px rgba(0,0,0,.05);border:1px solid var(--border);}
+.chart-ttl{font-size:.58rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gray);margin-bottom:.7rem;}
+.bkd-row{display:flex;align-items:center;justify-content:space-between;padding:.42rem 0;border-bottom:1px solid var(--border);}
+.bkd-row:last-child{border-bottom:none;}
+.pub-banner{border-radius:14px;padding:.9rem 1rem;display:flex;align-items:center;justify-content:space-between;margin-bottom:.9rem;gap:.5rem;}
+.pub-on{background:rgba(47,133,90,.08);border:1.5px solid rgba(47,133,90,.25);}
+.pub-off{background:rgba(229,62,62,.05);border:1.5px solid rgba(229,62,62,.2);}
+.pub-txt{font-size:.78rem;font-weight:700;}
+.pub-sub{font-size:.65rem;color:var(--gray);margin-top:.1rem;}
+.inner-tabs{display:flex;border-bottom:2px solid var(--border);margin-bottom:1rem;overflow-x:auto;}
+.itab{background:none;border:none;border-bottom:2.5px solid transparent;padding:.55rem .9rem;font-size:.7rem;font-weight:700;color:var(--gray);cursor:pointer;font-family:'Montserrat',sans-serif;white-space:nowrap;margin-bottom:-2px;}
+.itab.on{color:var(--teal);border-bottom-color:var(--teal);}
+.inline-row{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.7rem;}
+.inp{background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:.45rem .75rem;font-size:.75rem;font-family:'Montserrat',sans-serif;color:var(--text);outline:none;}
+.inp:focus{border-color:var(--teal);background:#fff;}
+.bsm{background:var(--white);border:1.5px solid var(--border);border-radius:10px;padding:.42rem .85rem;font-size:.72rem;font-weight:700;cursor:pointer;font-family:'Montserrat',sans-serif;color:var(--text2);}
+.bsm.teal{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff;border-color:transparent;box-shadow:0 2px 10px rgba(13,115,119,.3);}
+.bsm.red{background:rgba(229,62,62,.07);color:var(--red);border-color:rgba(229,62,62,.2);}
+.score-tbl{width:100%;border-collapse:collapse;font-size:.75rem;}
+.score-tbl th{padding:.45rem;font-size:.62rem;font-weight:700;text-transform:uppercase;color:var(--gray);background:var(--bg);text-align:left;}
+.score-tbl td{padding:.38rem .45rem;}
+.score-tbl tr:nth-child(even){background:rgba(0,0,0,.012);}
+.sc-inp{width:54px;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;padding:.3rem .4rem;font-size:.75rem;font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--text);outline:none;text-align:center;}
+.sc-inp:focus{border-color:var(--teal);background:#fff;}
+.gs-row{display:flex;flex-wrap:wrap;gap:.4rem;}
+.gs-item{display:flex;align-items:center;gap:.3rem;font-size:.65rem;color:var(--text2);}
+.sl-row{display:flex;align-items:center;justify-content:space-between;padding:.6rem 0;border-bottom:1px solid var(--border);}
+.sl-row:last-child{border-bottom:none;}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+table{width:100%;border-collapse:collapse;font-size:.7rem;}
+th{padding:.45rem .5rem;text-align:left;font-size:.6rem;font-weight:700;text-transform:uppercase;color:var(--gray);white-space:nowrap;border-bottom:2px solid var(--border);}
+td{padding:.45rem .5rem;border-bottom:1px solid var(--border);color:var(--text2);}
+tr:last-child td{border-bottom:none;}
+.sc-chip{display:inline-block;padding:1px 6px;border-radius:4px;font-size:.62rem;font-weight:700;}
+.res-foot{text-align:center;padding:1.3rem;font-size:.65rem;color:var(--gray);line-height:1.8;background:var(--white);border-radius:16px;margin-top:.5rem;border:1px solid var(--border);}
+.hidden{display:none!important;}
+.mt1{margin-top:.5rem;}
+.txt-gray{color:var(--gray);font-size:.72rem;}
+.divider{border:none;border-top:1px solid var(--border);margin:.75rem 0;}
+</style>
+</head>
+<body>
+<div id="loading"><div class="spin"></div><div style="font-size:.72rem;color:var(--gray);font-family:'JetBrains Mono',monospace;margin-top:.5rem;">Connecting to portal...</div></div>
+<div id="toast"></div>
+
+<div class="screen active" id="landing">
+  <div class="land-wrap" style="padding-top:2rem;">
+    <div class="land-hdr">
+      <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#0d7377,#0a5a5e);display:flex;align-items:center;justify-content:center;margin:0 auto .8rem;box-shadow:0 4px 15px rgba(13,115,119,.3);font-size:2rem;">&#127891;</div>
+      <div class="land-brand">THE BIG SIXX - <span>UPSA</span></div>
+      <div class="land-uni">University of Professional Studies, Accra</div>
+      <div class="land-pill">THE BIG SIXX - UPSA</div>
+      <div class="land-h1">Results<br><span>Portal</span></div>
+      <div class="land-conn">Connecting to cloud...</div>
+    </div>
+    <div class="land-cards">
+      <div class="land-card" onclick="goTo('admin-login')">
+        <div class="lc-icon">shield</div>
+        <div><div class="lc-tag">Administrator</div><div class="lc-title">Teacher Dashboard</div><div class="lc-desc">Enter scores, manage students, view analytics and export results.</div></div>
+        <div class="land-card-arr">arrow</div>
+      </div>
+      <div class="land-card" onclick="goTo('student-login')">
+        <div class="lc-icon">grad</div>
+        <div><div class="lc-tag">Student</div><div class="lc-title">Check My Results</div><div class="lc-desc">Enter your name and Student ID to view your CGPA and results.</div></div>
+        <div class="land-card-arr">arrow</div>
+      </div>
+    </div>
+    <div class="land-foot">IN PARTNERSHIP WITH <span style="background:linear-gradient(135deg,#0d7377,#0a5a5e);color:#fff;font-size:.65rem;font-weight:700;padding:4px 10px;border-radius:6px;letter-spacing:.05em;">HangOut Publications</span></div>
+  </div>
+</div>
+
+<div class="screen" id="admin-login">
+  <div class="auth-wrap" style="max-width:340px;">
+    <div class="auth-box">
+      <div class="back-btn" onclick="goTo('landing')">Back</div>
+      <div class="auth-ttl">Admin Login</div>
+      <div class="auth-sub">Enter your 4-digit PIN to continue.</div>
+      <div class="pin-dots"><div class="pin-dot" id="pd0"></div><div class="pin-dot" id="pd1"></div><div class="pin-dot" id="pd2"></div><div class="pin-dot" id="pd3"></div></div>
+      <div class="pin-grid">
+        <button class="pk" onclick="pk('1')">1</button><button class="pk" onclick="pk('2')">2</button><button class="pk" onclick="pk('3')">3</button>
+        <button class="pk" onclick="pk('4')">4</button><button class="pk" onclick="pk('5')">5</button><button class="pk" onclick="pk('6')">6</button>
+        <button class="pk" onclick="pk('7')">7</button><button class="pk" onclick="pk('8')">8</button><button class="pk" onclick="pk('9')">9</button>
+        <button class="pk del" onclick="pclr()">X</button><button class="pk" onclick="pk('0')">0</button><button class="pk del" onclick="pdel()">Del</button>
+      </div>
+      <div class="err-box" id="pin-err">Incorrect PIN. Try again.</div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="student-login">
+  <div class="auth-wrap">
+    <div class="auth-box">
+      <div class="back-btn" onclick="goTo('landing')">Back</div>
+      <div class="auth-ttl">Student Portal</div>
+      <div class="auth-sub">Enter your name and Student ID to view your results.</div>
+      <div class="field"><label>Your Name</label><input id="s-name" placeholder="e.g. HANGOUT" autocomplete="off"></div>
+      <div class="field"><label>Student ID</label><input id="s-id" placeholder="e.g. 10052001" autocomplete="off"></div>
+      <button class="btn-main" id="s-btn" onclick="sLogin()">Login</button>
+      <div class="err-box" id="s-err"></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="student-dash">
+  <div class="topbar">
+    <div class="t-left"><div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#0d7377,#0a5a5e);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.9rem;">&#127891;</div><div class="t-name">THE BIG SIXX - <span>UPSA</span></div><div class="t-badge">Student Portal</div></div>
+    <div class="t-right"><button class="tbtn" onclick="window.print()">Print</button><button class="tbtn" onclick="doLogout()">Log Out</button></div>
+  </div>
+  <div class="content" id="s-content"></div>
+</div>
+
+<div class="screen" id="admin-dash">
+  <div class="topbar">
+    <div class="t-left"><div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#0d7377,#0a5a5e);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.9rem;">&#127891;</div><div class="t-name">THE BIG SIXX - <span>UPSA</span></div><div class="t-badge">Admin Dashboard</div></div>
+    <div class="t-right"><div class="autosave">Auto-Saved</div><button class="tbtn" onclick="exportCSV()">CSV</button><button class="tbtn" onclick="window.print()">Print</button><button class="tbtn" onclick="goTo('landing')">Home</button></div>
+  </div>
+  <div class="content">
+    <div class="card">
+      <div class="card-hd"><div class="sec-num">1</div><div class="card-ttl">Set Up Subjects / Courses</div></div>
+      <div class="inline-row"><input class="inp" id="c-code" placeholder="Code e.g BGEC 103" style="width:115px;"><input class="inp" id="c-title" placeholder="Course title" style="flex:1;min-width:100px;"><input class="inp" id="c-cr" value="3" type="number" style="width:44px;"><button class="bsm teal" onclick="addCourse()">ADD</button><button class="bsm" onclick="loadUPSA()">Load UPSA Courses</button></div>
+      <div id="c-chips" style="display:flex;flex-wrap:wrap;gap:.3rem;"></div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><div class="sec-num">2</div><div class="card-ttl">Configure Students</div></div>
+      <div class="inline-row"><span class="txt-gray">NUMBER OF STUDENTS</span><span id="s-count" style="font-weight:700;background:var(--bg);border:1.5px solid var(--border);border-radius:6px;padding:2px 9px;font-size:.78rem;">0</span><button class="bsm teal" onclick="goTo('admin-studs');renderStudList();">Manage Students</button><button class="bsm" onclick="loadRoster()">Load Big Sixx Roster</button></div>
+      <div id="s-chips" style="display:flex;flex-wrap:wrap;gap:.3rem;"></div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><div class="sec-num">3</div><div class="card-ttl">Semester / Session Label</div></div>
+      <div class="inline-row"><input class="inp" id="sem-lbl" value="Semester 1 - 2025/26" style="width:185px;"><button class="bsm" onclick="saveSem()">Save Label</button><button class="bsm teal" onclick="archiveSem()">Archive and New Semester</button></div>
+      <div class="txt-gray mt1">Archive saves current results to History before starting a new semester.</div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><div class="sec-num">4</div><div class="card-ttl">Enter Student Scores</div><div class="card-badge">Out of 100</div></div>
+      <div id="pub-banner" class="pub-banner pub-off"><div><div class="pub-txt">Results Not Published</div><div class="pub-sub">Students cannot see results yet.</div></div><button class="bsm teal" onclick="doPublish()">Publish Results</button></div>
+      <div class="inner-tabs">
+        <button class="itab on" onclick="itab(this,'it-score')">Score Entry</button>
+        <button class="itab" onclick="itab(this,'it-res')">Results</button>
+        <button class="itab" onclick="itab(this,'it-lb')">Leaderboard</button>
+        <button class="itab" onclick="itab(this,'it-hist');loadHistory();">History</button>
+      </div>
+      <div id="it-score">
+        <div class="inline-row"><input class="inp" id="filt" placeholder="Filter students..." oninput="renderScoreTbl()" style="flex:1;max-width:200px;"><button class="bsm teal" onclick="calcAll()" style="margin-left:auto;">Calculate</button><button class="bsm" onclick="clearAllScores()">Clear All</button></div>
+        <div id="score-wrap"><div style="text-align:center;padding:2rem;font-size:.75rem;color:var(--gray);">Add subjects and students above to begin.</div></div>
+        <button class="btn-main mt1" onclick="saveScores()" style="max-width:180px;padding:.65rem;">Save All Scores</button>
+      </div>
+      <div id="it-res" class="hidden"><div id="res-wrap"><div class="txt-gray">Click Calculate first.</div></div></div>
+      <div id="it-lb" class="hidden"><div id="lb-wrap"><div class="txt-gray">Click Calculate first.</div></div></div>
+      <div id="it-hist" class="hidden"><div id="hist-wrap"><div class="txt-gray">No archived semesters yet.</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><div class="sec-num" style="background:#d97706;">i</div><div class="card-ttl">UPSA Grade Scale - 4.0 CGPA</div></div>
+      <div class="gs-row"><div class="gs-item"><span class="gp gp-exc">A</span> 80-100 - 4.0</div><div class="gs-item"><span class="gp gp-good">B+</span> 75-79 - 3.5</div><div class="gs-item"><span class="gp gp-good">B</span> 70-74 - 3.0</div><div class="gs-item"><span class="gp gp-good">C+</span> 65-69 - 2.5</div><div class="gs-item"><span class="gp gp-pass">C</span> 60-64 - 2.0</div><div class="gs-item"><span class="gp gp-pass">D+</span> 55-59 - 1.5</div><div class="gs-item"><span class="gp gp-pass">D</span> 50-54 - 1.0</div><div class="gs-item"><span class="gp gp-fail">F</span> 0-49 - 0.0</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="admin-studs">
+  <div class="topbar"><div class="t-left"><button class="tbtn" onclick="goTo('admin-dash')">Back to Dashboard</button></div></div>
+  <div class="content" style="max-width:500px;">
+    <div class="card">
+      <div class="card-ttl" style="margin-bottom:.9rem;">Add / Update Student</div>
+      <div class="field"><label>Full Name</label><input class="inp" id="ns-n" placeholder="e.g. HANGOUT" style="width:100%;"></div>
+      <div class="field"><label>Student ID</label><input class="inp" id="ns-i" placeholder="e.g. 10052001" style="width:100%;"></div>
+      <button class="bsm teal mt1" onclick="saveStud()" style="width:100%;padding:.65rem;">Save Student</button>
+    </div>
+    <div class="card"><div class="card-ttl" style="margin-bottom:.8rem;">All Students (<span id="stud-count-lbl">0</span>)</div><div id="stud-list"></div></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.getElementById('loading').style.display = 'none';
+
+var SB_URL = 'https://njtyiawmmsgumfhcttqa.supabase.co';
+var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5qdHlpYXdtbXNndW1maGN0dHFhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ2NjAxODksImV4cCI6MjA5MDIzNjE4OX0.d03bbnLuM7JDbxCH5cPe_8HrNDG_IREdcLbK4kmH_8Q';
+var db;
+
+window.addEventListener('load', function() {
+  try {
+    db = supabase.createClient(SB_URL, SB_KEY);
+  } catch(e) {
+    console.log('Supabase init error:', e);
+  }
+});
+
+var me = null, courses = [], students = [], localSc = {}, published = false;
+var semLabel = 'Semester 1 - 2025/26', radarChart = null, pinVal = '';
+var ADMIN_PIN = '6246';
+
+function gEl(id) { return document.getElementById(id); }
+
+function goTo(id) {
+  var screens = document.querySelectorAll('.screen');
+  for(var i = 0; i < screens.length; i++) { screens[i].classList.remove('active'); }
+  var el = document.getElementById(id);
+  if(el) { el.classList.add('active'); }
+}
+
+function showLoad() { gEl('loading').style.display = 'flex'; }
+function hideLoad() { gEl('loading').style.display = 'none'; }
+
+function toast(msg, type) {
+  var el = gEl('toast');
+  el.textContent = msg;
+  el.className = type === 'ok' ? 'show ok' : type === 'er' ? 'show er' : 'show';
+  setTimeout(function() { el.className = ''; }, 3000);
+}
+
+function showErr(id, msg) {
+  var el = gEl(id);
+  if(!el) return;
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(function() { el.style.display = 'none'; }, 4000);
+}
+
+function gi(score) {
+  if(score === null || score === undefined || score === '') return {g:'--', gp:null, cls:''};
+  var s = parseFloat(score);
+  if(s >= 80) return {g:'A',   gp:4.0, cls:'gp-exc'};
+  if(s >= 75) return {g:'B+',  gp:3.5, cls:'gp-good'};
+  if(s >= 70) return {g:'B',   gp:3.0, cls:'gp-good'};
+  if(s >= 65) return {g:'C+',  gp:2.5, cls:'gp-good'};
+  if(s >= 60) return {g:'C',   gp:2.0, cls:'gp-pass'};
+  if(s >= 55) return {g:'D+',  gp:1.5, cls:'gp-pass'};
+  if(s >= 50) return {g:'D',   gp:1.0, cls:'gp-pass'};
+  return              {g:'F',   gp:0.0, cls:'gp-fail'};
+}
+
+function calcCGPA(scArr) {
+  var pts = 0, cr = 0;
+  for(var i = 0; i < scArr.length; i++) {
+    var x = scArr[i];
+    var c = null;
+    for(var j = 0; j < courses.length; j++) { if(courses[j].id === x.cid) { c = courses[j]; break; } }
+    if(!c || x.score === null || x.score === undefined || x.score === '') continue;
+    var info = gi(x.score);
+    if(info.gp === null) continue;
+    pts += info.gp * (c.credits || 3);
+    cr  += (c.credits || 3);
+  }
+  return cr > 0 ? (pts/cr).toFixed(2) : null;
+}
+
+function cgpaLbl(v) {
+  v = parseFloat(v);
+  if(v >= 3.6) return 'First Class';
+  if(v >= 3.0) return '2nd Upper';
+  if(v >= 2.0) return '2nd Lower';
+  if(v >= 1.0) return 'Third Class';
+  return 'Fail';
+}
+
+function avgArr(arr) {
+  if(!arr.length) return null;
+  var sum = 0;
+  for(var i = 0; i < arr.length; i++) sum += arr[i];
+  return Math.round(sum / arr.length);
+}
+
+function pk(d) {
+  if(pinVal.length >= 4) return;
+  pinVal += d;
+  updDots();
+  if(pinVal.length === 4) setTimeout(chkPin, 200);
+}
+function pdel() { pinVal = pinVal.slice(0, -1); updDots(); }
+function pclr() { pinVal = ''; updDots(); }
+function updDots() {
+  for(var i = 0; i < 4; i++) {
+    gEl('pd' + i).classList.toggle('on', i < pinVal.length);
+  }
+}
+function chkPin() {
+  if(pinVal === ADMIN_PIN) {
+    goTo('admin-dash');
+    loadAdmin();
+  } else {
+    gEl('pin-err').style.display = 'block';
+    setTimeout(function() { gEl('pin-err').style.display = 'none'; }, 2500);
+    pclr();
+  }
+}
+
+async function sLogin() {
+  var name = gEl('s-name').value.trim().toUpperCase();
+  var sid  = gEl('s-id').value.trim();
+  if(!name || !sid) { showErr('s-err', 'Please fill in both fields.'); return; }
+  if(!db) { showErr('s-err', 'Connection not ready. Please wait a moment.'); return; }
+  gEl('s-btn').disabled = true;
+  showLoad();
+  try {
+    var res = await db.from('students').select('*').eq('student_id', sid).maybeSingle();
+    hideLoad();
+    gEl('s-btn').disabled = false;
+    if(!res.data) { showErr('s-err', 'Student ID not found.'); return; }
+    if(res.data.name.toUpperCase() !== name) { showErr('s-err', 'Name does not match this Student ID.'); return; }
+    me = res.data;
+    goTo('student-dash');
+    loadStudentDash();
+  } catch(e) {
+    hideLoad();
+    gEl('s-btn').disabled = false;
+    showErr('s-err', 'Connection error. Check your internet.');
+  }
+}
+
+async function loadStudentDash() {
+  showLoad();
+  var wrap = gEl('s-content');
+  wrap.innerHTML = '';
+  try {
+    var r = await Promise.all([
+      db.from('settings').select('*').eq('key','published').maybeSingle(),
+      db.from('settings').select('*').eq('key','sem_label').maybeSingle(),
+      db.from('courses').select('*').order('created_at'),
+      db.from('students').select('*').order('name'),
+      db.from('scores').select('*').eq('student_id', me.id),
+      db.from('scores').select('*')
+    ]);
+    courses  = r[2].data || [];
+    students = r[3].data || [];
+    published = r[0].data && r[0].data.value === 'true';
+    semLabel  = r[1].data ? r[1].data.value : 'Semester 1 - 2025/26';
+    hideLoad();
+
+    if(!published) {
+      wrap.innerHTML = '<div class="card" style="text-align:center;padding:3rem;"><div style="font-size:2.5rem;margin-bottom:.8rem;">wait</div><div style="font-weight:800;font-size:1rem;margin-bottom:.4rem;">Results Not Published Yet</div><div class="txt-gray">Your admin has not published results yet. Check back soon.</div></div>';
+      return;
+    }
+
+    var myRows   = r[4].data || [];
+    var allRows  = r[5].data || [];
+    var myScores = [];
+    for(var i = 0; i < myRows.length; i++) myScores.push({cid: myRows[i].course_id, score: myRows[i].score});
+
+    var vals = [];
+    for(var i = 0; i < myScores.length; i++) {
+      if(myScores[i].score !== null && myScores[i].score !== '') vals.push(parseFloat(myScores[i].score));
+    }
+    var myAvg  = avgArr(vals);
+    var myCGPA = calcCGPA(myScores);
+    var isGood = myAvg !== null && myAvg >= 50;
+    var myGI   = gi(myAvg);
+
+    var ranked = [];
+    for(var i = 0; i < students.length; i++) {
+      var st = students[i];
+      var ss = [];
+      for(var j = 0; j < allRows.length; j++) {
+        if(allRows[j].student_id === st.id) ss.push({cid: allRows[j].course_id, score: allRows[j].score});
+      }
+      ranked.push({id: st.id, name: st.name, cgpa: parseFloat(calcCGPA(ss) || 0)});
+    }
+    ranked.sort(function(a,b) { return b.cgpa - a.cgpa; });
+    var myRank = 1;
+    for(var i = 0; i < ranked.length; i++) { if(ranked[i].id === me.id) { myRank = i+1; break; } }
+
+    var html = '';
+
+    html += '<div class="card" style="background:linear-gradient(135deg,#0d7377,#0a5a5e);color:#fff;border:none;">';
+    html += '<div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1rem;">';
+    html += '<div><div style="font-size:1.6rem;font-weight:900;">' + me.name + '</div>';
+    html += '<div style="font-size:.67rem;opacity:.75;margin-top:.2rem;">' + me.student_id + ' - ' + semLabel + ' - UPSA</div>';
+    html += '<div style="display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.15);border-radius:20px;padding:3px 10px;margin-top:.5rem;font-size:.63rem;font-weight:700;">Rank ' + myRank + ' in Group</div></div>';
+    html += '<div style="text-align:right;">';
+    html += '<div style="font-family:Bebas Neue,sans-serif;font-size:3.2rem;line-height:1;">' + (myAvg !== null ? myAvg + '%' : '--') + '</div>';
+    html += '<div style="font-size:.73rem;font-weight:700;opacity:.9;margin-top:.1rem;">CGPA: ' + (myCGPA || '0.00') + ' / 4.0</div>';
+    html += '<div style="display:flex;justify-content:flex-end;gap:.3rem;margin-top:.4rem;">';
+    html += '<span style="background:rgba(255,255,255,.2);color:#fff;padding:2px 8px;border-radius:4px;font-size:.63rem;font-weight:700;">' + myGI.g + '</span>';
+    if(myAvg !== null) html += '<span style="background:' + (isGood ? 'rgba(46,204,113,.3)' : 'rgba(231,76,60,.3)') + ';color:#fff;padding:2px 8px;border-radius:4px;font-size:.63rem;font-weight:700;">' + (isGood ? 'PASS' : 'FAIL') + '</span>';
+    html += '</div></div></div>';
+    html += '<div style="border-top:1px solid rgba(255,255,255,.2);margin-bottom:.8rem;"></div>';
+    html += '<div style="font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.7;margin-bottom:.6rem;">Subject Performance</div>';
+
+    for(var i = 0; i < courses.length; i++) {
+      var c = courses[i];
+      var s = null;
+      for(var j = 0; j < myScores.length; j++) { if(myScores[j].cid === c.id) { s = myScores[j]; break; } }
+      var has = s && s.score !== null && s.score !== '';
+      var sv  = has ? parseFloat(s.score) : null;
+      var bc  = sv === null ? 'rgba(255,255,255,.2)' : sv >= 70 ? 'rgba(46,204,113,.8)' : sv >= 50 ? 'rgba(241,196,15,.8)' : 'rgba(231,76,60,.8)';
+      html += '<div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.4rem;">';
+      html += '<div style="font-size:.7rem;opacity:.9;width:110px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + c.title + '</div>';
+      html += '<div style="flex:1;background:rgba(255,255,255,.15);border-radius:3px;height:7px;overflow:hidden;"><div style="height:100%;border-radius:3px;background:' + bc + ';width:' + (sv !== null ? sv : 0) + '%;"></div></div>';
+      html += has ? '<div style="font-size:.7rem;font-weight:700;font-family:JetBrains Mono,monospace;width:26px;text-align:right;">' + sv + '</div>' : '<div style="font-size:.7rem;opacity:.5;width:26px;text-align:right;">--</div>';
+      html += '</div>';
+    }
+    html += '</div>';
+
+    var TARGET = 3.6;
+    var cur  = parseFloat(myCGPA || 0);
+    var prog = Math.min(Math.round((cur / TARGET) * 100), 100);
+    var gap  = Math.max(TARGET - cur, 0).toFixed(2);
+    var rem  = 0;
+    for(var i = 0; i < courses.length; i++) {
+      var s = null;
+      for(var j = 0; j < myScores.length; j++) { if(myScores[j].cid === courses[i].id) { s = myScores[j]; break; } }
+      if(!s || s.score === null || s.score === '') rem++;
+    }
+    var tc = cur >= TARGET ? 'var(--green)' : cur >= 3.0 ? 'var(--teal)' : cur >= 2.0 ? 'var(--orange)' : 'var(--red)';
+    var ts = cur >= TARGET ? 'First Class achieved!' : cur >= 3.0 ? 'On track!' : cur >= 2.0 ? 'Needs improvement' : 'At risk!';
+
+    html += '<div class="card" style="border:1.5px solid ' + tc + ';">';
+    html += '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem;">';
+    html += '<div style="font-size:.68rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;">Target Grade Tracker</div>';
+    html += '<span style="background:' + tc + ';color:#fff;font-size:.62rem;font-weight:700;padding:3px 10px;border-radius:20px;">' + ts + '</span></div>';
+    html += '<div style="display:flex;justify-content:space-between;margin-bottom:.3rem;"><span style="font-size:.67rem;color:var(--gray);">Current CGPA</span><span style="font-size:.67rem;color:var(--gray);">Target: First Class (' + TARGET + ')</span></div>';
+    html += '<div style="background:var(--bg);border-radius:8px;height:14px;overflow:hidden;margin-bottom:.5rem;position:relative;">';
+    html += '<div style="height:100%;border-radius:8px;background:' + tc + ';width:' + prog + '%;"></div>';
+    html += '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:700;color:' + (prog > 40 ? '#fff' : 'var(--text)') + ';">' + cur.toFixed(2) + ' / ' + TARGET + '</div></div>';
+    html += '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;margin-bottom:.6rem;">';
+    html += '<div style="background:var(--bg);border-radius:8px;padding:.5rem;text-align:center;"><div style="font-family:JetBrains Mono,monospace;font-weight:800;font-size:1rem;color:' + tc + ';">' + cur.toFixed(2) + '</div><div style="font-size:.58rem;color:var(--gray);">Current GPA</div></div>';
+    html += '<div style="background:var(--bg);border-radius:8px;padding:.5rem;text-align:center;"><div style="font-family:JetBrains Mono,monospace;font-weight:800;font-size:1rem;color:var(--gray);">' + (cur >= TARGET ? 'Done' : gap) + '</div><div style="font-size:.58rem;color:var(--gray);">Gap to Target</div></div>';
+    html += '<div style="background:var(--bg);border-radius:8px;padding:.5rem;text-align:center;"><div style="font-family:JetBrains Mono,monospace;font-weight:800;font-size:1rem;">' + rem + '</div><div style="font-size:.58rem;color:var(--gray);">Courses Left</div></div>';
+    html += '</div>';
+    if(cur >= TARGET) html += '<div style="background:rgba(47,133,90,.08);border-radius:8px;padding:.6rem .8rem;font-size:.72rem;color:var(--green);font-weight:700;">You have achieved First Class standing!</div>';
+    else if(rem > 0)  html += '<div style="background:rgba(13,115,119,.06);border-radius:8px;padding:.6rem .8rem;font-size:.72rem;color:var(--text2);">You still have ' + rem + ' course(s) without scores. Enter all scores to see what you need.</div>';
+    else              html += '<div style="background:rgba(13,115,119,.06);border-radius:8px;padding:.6rem .8rem;font-size:.72rem;color:var(--text2);">Keep pushing - you need ' + gap + ' more GPA points to reach First Class.</div>';
+    html += '</div>';
+
+    html += '<div class="chart-row"><div class="chart-card"><div class="chart-ttl">Score Radar</div><canvas id="radar-cv" height="200"></canvas></div><div class="chart-card"><div class="chart-ttl">Result Breakdown</div><div id="bkd"></div></div></div>';
+
+    html += '<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem;"><div style="font-size:.95rem;font-weight:900;">Group Leaderboard</div><span class="card-badge">CURRENT</span></div>';
+
+    if(ranked.length && ranked[0].id === me.id) {
+      html += '<div style="background:rgba(183,121,31,.07);border:1.5px solid rgba(183,121,31,.2);border-radius:12px;padding:.7rem 1rem;display:flex;align-items:center;gap:.6rem;margin-bottom:.6rem;">';
+      html += '<div style="font-size:1.3rem;">Trophy</div><div><div style="font-size:.78rem;font-weight:800;color:var(--gold);">You are leading the group!</div>';
+      html += '<div style="font-size:.62rem;color:var(--gray);">' + (myAvg !== null ? myAvg + '% average - ' : '') + 'CGPA ' + (myCGPA || '--') + '</div></div></div>';
+    }
+
+    var maxC = ranked.length ? (ranked[0].cgpa || 0.01) : 1;
+    for(var i = 0; i < ranked.length; i++) {
+      var r2 = ranked[i];
+      var isMe2 = r2.id === me.id;
+      var medal = i === 0 ? '1st' : i === 1 ? '2nd' : i === 2 ? '3rd' : (i+1) + 'th';
+      var pct   = Math.round((r2.cgpa / maxC) * 100);
+      var gc    = r2.cgpa >= 3.6 ? 'var(--green)' : r2.cgpa >= 3.0 ? 'var(--teal)' : r2.cgpa >= 2.0 ? 'var(--orange)' : 'var(--red)';
+      html += '<div style="display:flex;align-items:center;gap:.65rem;padding:.7rem .8rem;border-radius:12px;margin-bottom:.4rem;background:' + (isMe2 ? 'var(--teal)' : 'var(--bg)') + ';border:1.5px solid ' + (isMe2 ? 'var(--teal)' : 'var(--border)') + ';">';
+      html += '<div style="font-size:.75rem;width:30px;text-align:center;font-weight:700;color:' + (isMe2 ? '#fff' : 'var(--gray)') + ';">' + medal + '</div>';
+      html += '<div style="flex:1;min-width:0;"><div style="font-size:.8rem;font-weight:700;color:' + (isMe2 ? '#fff' : 'var(--text)') + ';">' + r2.name + (isMe2 ? ' YOU' : '') + '</div>';
+      html += '<div style="margin-top:.25rem;background:' + (isMe2 ? 'rgba(255,255,255,.2)' : 'var(--border)') + ';border-radius:3px;height:4px;overflow:hidden;"><div style="height:100%;border-radius:3px;background:' + (isMe2 ? '#fff' : gc) + ';width:' + pct + '%;"></div></div></div>';
+      html += '<div style="text-align:right;flex-shrink:0;"><div style="font-family:JetBrains Mono,monospace;font-weight:800;font-size:.85rem;color:' + (isMe2 ? '#fff' : gc) + ';">' + r2.cgpa.toFixed(2) + '</div>';
+      html += '<div style="font-size:.58rem;color:' + (isMe2 ? 'rgba(255,255,255,.7)' : 'var(--gray)') + ';">' + cgpaLbl(r2.cgpa.toFixed(2)) + '</div></div></div>';
+    }
+    html += '</div>';
+    html += '<div class="res-foot">Results issued by THE BIG SIXX Study Group - UPSA - CGPA 4.0 Scale - ' + semLabel + '<br>This document is confidential.</div>';
+
+    wrap.innerHTML = html;
+
+    var rlabels = [];
+    var rdata   = [];
+    for(var i = 0; i < courses.length; i++) {
+      rlabels.push(courses[i].title.length > 10 ? courses[i].title.substring(0,10) + '...' : courses[i].title);
+      var s = null;
+      for(var j = 0; j < myScores.length; j++) { if(myScores[j].cid === courses[i].id) { s = myScores[j]; break; } }
+      rdata.push(s && s.score !== null && s.score !== '' ? parseFloat(s.score) : 0);
+    }
+    if(radarChart) radarChart.destroy();
+    var ctx = document.getElementById('radar-cv');
+    if(ctx && typeof Chart !== 'undefined') {
+      radarChart = new Chart(ctx, {type:'radar', data:{labels:rlabels, datasets:[{label:'Score', data:rdata, backgroundColor:'rgba(13,115,119,.15)', borderColor:'#0d7377', borderWidth:2, pointBackgroundColor:'#0d7377', pointRadius:3}]}, options:{responsive:true, scales:{r:{min:0, max:100, ticks:{display:false}, grid:{color:'rgba(0,0,0,.05)'}, pointLabels:{font:{size:9}}}}, plugins:{legend:{display:false}}}});
+    }
+
+    var bkd = '';
+    for(var i = 0; i < courses.length; i++) {
+      var c = courses[i];
+      var s = null;
+      for(var j = 0; j < myScores.length; j++) { if(myScores[j].cid === c.id) { s = myScores[j]; break; } }
+      var has = s && s.score !== null && s.score !== '';
+      var g3  = gi(has ? parseFloat(s.score) : null);
+      bkd += '<div class="bkd-row"><div style="font-size:.72rem;color:var(--text2);">' + c.title.substring(0, 22) + '</div>';
+      bkd += '<div style="display:flex;align-items:center;gap:.35rem;">';
+      if(has) bkd += '<span class="gp ' + g3.cls + '">' + g3.g + '</span><span style="font-family:JetBrains Mono,monospace;font-weight:700;font-size:.75rem;">' + parseFloat(s.score) + '</span><span style="font-size:.62rem;color:var(--gray);">(' + g3.gp + ')</span>';
+      else    bkd += '<span style="color:var(--gray);font-size:.72rem;">-- (--)</span>';
+      bkd += '</div></div>';
+    }
+    bkd += '<div class="bkd-row"><div style="font-weight:800;font-size:.73rem;">Overall Average</div><div style="font-weight:800;font-size:.73rem;color:' + (isGood ? 'var(--teal)' : 'var(--red)') + ';">' + (myAvg !== null ? myAvg + '%' : '--') + '</div></div>';
+    bkd += '<div class="bkd-row"><div style="font-weight:800;font-size:.73rem;">Cumulative GPA</div><div><span style="font-family:JetBrains Mono,monospace;font-weight:800;font-size:.9rem;color:' + (isGood ? 'var(--teal)' : 'var(--red)') + ';">' + (myCGPA || '0.00') + ' / 4.0</span></div></div>';
+    gEl('bkd').innerHTML = bkd;
+
+  } catch(e) {
+    hideLoad();
+    wrap.innerHTML = '<div class="card" style="text-align:center;padding:2rem;"><div style="color:var(--red);font-weight:700;">Error loading results.</div><div class="txt-gray">Check your internet and try again.</div></div>';
+  }
+}
+
+async function loadAdmin() {
+  if(!db) { toast('Connection not ready.', 'er'); return; }
+  showLoad();
+  try {
+    var r = await Promise.all([
+      db.from('courses').select('*').order('created_at'),
+      db.from('students').select('*').order('name'),
+      db.from('scores').select('*'),
+      db.from('settings').select('*').eq('key','published').maybeSingle(),
+      db.from('settings').select('*').eq('key','sem_label').maybeSingle()
+    ]);
+    courses   = r[0].data || [];
+    students  = r[1].data || [];
+    published = r[3].data && r[3].data.value === 'true';
+    if(r[4].data && r[4].data.value) { semLabel = r[4].data.value; gEl('sem-lbl').value = r[4].data.value; }
+    localSc = {};
+    var allSc = r[2].data || [];
+    for(var i = 0; i < allSc.length; i++) {
+      var x = allSc[i];
+      if(!localSc[x.student_id]) localSc[x.student_id] = {};
+      localSc[x.student_id][x.course_id] = x.score;
+    }
+    renderAdminUI();
+  } catch(e) { toast('Error loading data.', 'er'); }
+  hideLoad();
+}
+
+function renderAdminUI() {
+  var cChips = '';
+  for(var i = 0; i < courses.length; i++) {
+    var c = courses[i];
+    cChips += '<span style="background:var(--teal-light);color:var(--teal);border-radius:6px;padding:3px 9px;font-size:.65rem;font-weight:700;display:inline-flex;align-items:center;gap:.3rem;">' + c.code + ' <span onclick="delCourse('' + c.id + '')" style="cursor:pointer;opacity:.6;">x</span></span>';
+  }
+  gEl('c-chips').innerHTML = cChips;
+  gEl('s-count').textContent = students.length;
+  var sChips = '';
+  for(var i = 0; i < students.length; i++) sChips += '<span style="background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:2px 8px;font-size:.62rem;">' + students[i].name.split(' ')[0] + '</span>';
+  gEl('s-chips').innerHTML = sChips;
+  renderScoreTbl();
+  updPub();
+}
+
+function renderScoreTbl() {
+  var wrap = gEl('score-wrap');
+  if(!courses.length || !students.length) {
+    wrap.innerHTML = '<div style="text-align:center;padding:2rem;font-size:.75rem;color:var(--gray);">Add subjects and students above to begin.</div>';
+    return;
+  }
+  var filt = gEl('filt') ? gEl('filt').value.toLowerCase() : '';
+  var html = '<div style="overflow-x:auto;-webkit-overflow-scrolling:touch;"><table class="score-tbl"><thead><tr><th>Student</th>';
+  for(var i = 0; i < courses.length; i++) html += '<th>' + courses[i].code + '</th>';
+  html += '<th>Avg</th></tr></thead><tbody>';
+  for(var i = 0; i < students.length; i++) {
+    var st = students[i];
+    if(filt && st.name.toLowerCase().indexOf(filt) < 0) continue;
+    var ss = localSc[st.id] || {};
+    var vv = [];
+    for(var j = 0; j < courses.length; j++) {
+      if(ss[courses[j].id] !== undefined && ss[courses[j].id] !== null) vv.push(parseFloat(ss[courses[j].id]));
+    }
+    var avg2 = vv.length ? Math.round(vv.reduce(function(a,b){return a+b;},0)/vv.length) + '%' : '--';
+    html += '<tr><td style="font-weight:700;font-size:.73rem;">' + st.name + '</td>';
+    for(var j = 0; j < courses.length; j++) {
+      var v = (ss[courses[j].id] !== undefined && ss[courses[j].id] !== null) ? ss[courses[j].id] : '';
+      html += '<td><input class="sc-inp" data-sid="' + st.id + '" data-cid="' + courses[j].id + '" value="' + v + '" type="number" min="0" max="100" oninput="lsc(this)"></td>';
+    }
+    html += '<td style="font-family:JetBrains Mono,monospace;font-weight:700;font-size:.7rem;">' + avg2 + '</td></tr>';
+  }
+  html += '</tbody></table></div>';
+  wrap.innerHTML = html;
+}
+
+function lsc(el) {
+  var sid = el.dataset.sid, cid = el.dataset.cid;
+  if(!localSc[sid]) localSc[sid] = {};
+  localSc[sid][cid] = el.value === '' ? null : parseFloat(el.value);
+}
+
+async function saveScores() {
+  if(!db) { toast('Connection not ready.', 'er'); return; }
+  showLoad();
+  try {
+    for(var sid in localSc) {
+      for(var cid in localSc[sid]) {
+        var val = localSc[sid][cid];
+        var ex = await db.from('scores').select('id').eq('student_id', sid).eq('course_id', cid).maybeSingle();
+        if(ex.data) {
+          if(val !== null) await db.from('scores').update({score:val}).eq('id', ex.data.id);
+          else             await db.from('scores').delete().eq('id', ex.data.id);
+        } else if(val !== null) {
+          await db.from('scores').insert({student_id:sid, course_id:cid, score:val});
+        }
+      }
+    }
+    toast('Scores saved', 'ok');
+  } catch(e) { toast('Error saving.', 'er'); }
+  hideLoad();
+}
+
+async function calcAll() {
+  if(!db) { toast('Connection not ready.', 'er'); return; }
+  showLoad();
+  try {
+    var allSc = (await db.from('scores').select('*')).data || [];
+    var ranked2 = [];
+    for(var i = 0; i < students.length; i++) {
+      var st = students[i];
+      var ss = [];
+      for(var j = 0; j < allSc.length; j++) {
+        if(allSc[j].student_id === st.id) ss.push({cid: allSc[j].course_id, score: allSc[j].score});
+      }
+      var vv = [];
+      for(var j = 0; j < ss.length; j++) { if(ss[j].score !== null && ss[j].score !== '') vv.push(parseFloat(ss[j].score)); }
+      ranked2.push({name:st.name, avg:avgArr(vv), cgpa:calcCGPA(ss), gi2:gi(avgArr(vv))});
+    }
+    ranked2.sort(function(a,b) { return (parseFloat(b.cgpa)||0) - (parseFloat(a.cgpa)||0); });
+
+    var rhtml = '<div style="overflow-x:auto;"><table><thead><tr><th>No</th><th>Student</th><th>Average</th><th>Grade</th><th>CGPA</th><th>Class</th></tr></thead><tbody>';
+    for(var i = 0; i < ranked2.length; i++) {
+      var r2 = ranked2[i];
+      rhtml += '<tr><td>' + (i+1) + '</td><td>' + r2.name + '</td>';
+      rhtml += '<td style="font-family:JetBrains Mono,monospace;font-weight:700;color:' + (r2.avg === null ? 'var(--gray)' : r2.avg >= 50 ? 'var(--teal)' : 'var(--red)') + ';">' + (r2.avg !== null ? r2.avg + '%' : '--') + '</td>';
+      rhtml += '<td><span class="gp ' + r2.gi2.cls + '">' + r2.gi2.g + '</span></td>';
+      rhtml += '<td style="font-family:JetBrains Mono,monospace;font-weight:700;">' + (r2.cgpa || '--') + '</td>';
+      rhtml += '<td style="font-size:.65rem;">' + (r2.cgpa ? cgpaLbl(r2.cgpa) : '--') + '</td></tr>';
+    }
+    rhtml += '</tbody></table></div>';
+    gEl('res-wrap').innerHTML = rhtml;
+
+    var maxC = ranked2.length ? (parseFloat(ranked2[0].cgpa) || 0.01) : 1;
+    var lhtml = '';
+    for(var i = 0; i < ranked2.length; i++) {
+      var r2 = ranked2[i];
+      var medal = i === 0 ? 'Gold' : i === 1 ? 'Silver' : i === 2 ? 'Bronze' : (i+1)+'th';
+      var pct = Math.round((parseFloat(r2.cgpa||0) / maxC) * 100);
+      lhtml += '<div style="display:flex;align-items:center;gap:.65rem;padding:.65rem .75rem;border-radius:10px;margin-bottom:.35rem;background:var(--bg);">';
+      lhtml += '<div style="font-size:.9rem;width:40px;text-align:center;font-weight:700;">' + medal + '</div>';
+      lhtml += '<div style="flex:1;min-width:0;"><div style="font-size:.78rem;font-weight:700;">' + r2.name + '</div>';
+      lhtml += '<div style="font-size:.62rem;color:var(--gray);">CGPA ' + (r2.cgpa||'--') + ' - ' + r2.gi2.g + '</div></div>';
+      lhtml += '<div style="width:65px;background:var(--border);border-radius:3px;height:5px;overflow:hidden;"><div style="height:100%;background:var(--teal);border-radius:3px;width:' + pct + '%;"></div></div>';
+      lhtml += '<div style="font-family:JetBrains Mono,monospace;font-weight:700;font-size:.7rem;width:34px;text-align:right;">' + (r2.cgpa||'--') + '</div></div>';
+    }
+    gEl('lb-wrap').innerHTML = lhtml || '<div class="txt-gray">No results yet.</div>';
+    toast('Results calculated', 'ok');
+  } catch(e) { toast('Error.', 'er'); }
+  hideLoad();
+}
+
+async function clearAllScores() {
+  if(!confirm('Clear ALL scores?')) return;
+  showLoad();
+  try {
+    await db.from('scores').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+    localSc = {};
+    renderScoreTbl();
+    toast('Cleared', 'ok');
+  } catch(e) { toast('Error.', 'er'); }
+  hideLoad();
+}
+
+async function addCourse() {
+  var code = gEl('c-code').value.trim(), title = gEl('c-title').value.trim(), credits = parseInt(gEl('c-cr').value) || 3;
+  if(!code || !title) { toast('Enter code and title.', 'er'); return; }
+  showLoad();
+  try { await db.from('courses').insert({code:code, title:title, credits:credits}); gEl('c-code').value = ''; gEl('c-title').value = ''; await loadAdmin(); toast('Course added', 'ok'); }
+  catch(e) { toast('Error.', 'er'); }
+  hideLoad();
+}
+
+async function delCourse(id) {
+  if(!confirm('Delete course?')) return;
+  showLoad();
+  try { await db.from('scores').delete().eq('course_id', id); await db.from('courses').delete().eq('id', id); await loadAdmin(); toast('Removed', 'ok'); }
+  catch(e) { toast('Error.', 'er'); }
+  hideLoad();
+}
+
+async function loadUPSA() {
+  showLoad();
+  try {
+    var defs = [{code:'BGEC 101',title:'Communication Skills',credits:3},{code:'BGEC 103',title:'Business Communication',credits:3},{code:'BGEC 107',title:'Intro to Information Technology',credits:3},{code:'BGEC 109',title:'French Language',credits:3},{code:'BGEC 113',title:'Environmental Management',credits:3}];
+    for(var i = 0; i < defs.length; i++) {
+      var ex = await db.from('courses').select('id').eq('code', defs[i].code).maybeSingle();
+      if(!ex.data) await db.from('courses').insert(defs[i]);
+    }
+    await loadAdmin();
+    toast('UPSA courses loaded', 'ok');
+  } catch(e) { toast('Error.', 'er'); }
+  hideLoad();
+}
+
+async function saveStud() {
+  var name = gEl('ns-n').value.trim().toUpperCase(), sid = gEl('ns-i').value.trim();
+  if(!name || !sid) { toast('Enter name and ID.', 'er'); return; }
+  showLoad();
+  try {
+    var ex = await db.from('students').select('id').eq('student_id', sid).maybeSingle();
+    if(ex.data) { await db.from('students').update({name:name, password:'bigsixx2025'}).eq('id', ex.data.id); }
+    else        { await db.from('students').insert({name:name, student_id:sid, password:'bigsixx2025'}); }
+    gEl('ns-n').value = ''; gEl('ns-i').value = '';
+    var res = await db.from('students').select('*').order('name');
+    students = res.data || [];
+    renderStudList();
+    gEl('s-count').textContent = students.length;
+    var sChips = '';
+    for(var i = 0; i < students.length; i++) sChips += '<span style="background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:2px 8px;font-size:.62rem;">' + students[i].name.split(' ')[0] + '</span>';
+    gEl('s-chips').innerHTML = sChips;
+    toast('Student saved', 'ok');
+  } catch(e) { toast('Error saving.', 'er'); }
+  hideLoad();
+}
+
+async function delStud(id) {
+  if(!confirm('Remove student?')) return;
+  showLoad();
+  try { await db.from('scores').delete().eq('student_id', id); await db.from('students').delete().eq('id', id); await loadAdmin(); renderStudList(); toast('Removed', 'ok'); }
+  catch(e) { toast('Error.', 'er'); }
+  hideLoad();
+}
+
+function renderStudList() {
+  gEl('stud-count-lbl').textContent = students.length;
+  var html = '';
+  for(var i = 0; i < students.length; i++) {
+    var s = students[i];
+    html += '<div class="sl-row"><div><div style="font-weight:700;font-size:.82rem;">' + s.name + '</div><span style="font-family:JetBrains Mono,monospace;font-size:.65rem;color:var(--gray);background:var(--bg);padding:2px 5px;border-radius:3px;">' + s.student_id + '</span></div><button class="bsm red" onclick="delStud('' + s.id + '')">Remove</button></div>';
+  }
+  gEl('stud-list').innerHTML = html;
+}
+
+async function loadRoster() {
+  showLoad();
+  try {
+    var r = [{name:'HANGOUT',student_id:'10052001',password:'bigsixx2025'},{name:'DIYA',student_id:'10052003',password:'bigsixx2025'},{name:'DEREALL',student_id:'10052005',password:'bigsixx2025'},{name:'NANA PLUS',student_id:'10052007',password:'bigsixx2025'},{name:'BANGEE',student_id:'10052009',password:'bigsixx2025'},{name:'MIRACLE',student_id:'10052011',password:'bigsixx2025'},{name:'SHADRACH',student_id:'10052002',password:'bigsixx2025'},{name:'HILLARY',student_id:'10052012',password:'bigsixx2025'},{name:'BUFFER',student_id:'10052004',password:'bigsixx2025'},{name:'LISA',student_id:'10052015',password:'bigsixx2025'},{name:'CHRISTIAN',student_id:'10052016',password:'bigsixx2025'},{name:'NIELL',student_id:'10052018',password:'bigsixx2025'},{name:'EWURAJOA',student_id:'10052020',password:'bigsixx2025'}];
+    for(var i = 0; i < r.length; i++) {
+      var ex = await db.from('students').select('id').eq('student_id', r[i].student_id).maybeSingle();
+      if(!ex.data) await db.from('students').insert(r[i]);
+    }
+    await loadAdmin();
+    toast('Roster loaded', 'ok');
+  } catch(e) { toast('Error.', 'er'); }
+  hideLoad();
+}
+
+async function doPublish() {
+  if(!db) { toast('Connection not ready.', 'er'); return; }
+  showLoad();
+  try {
+    var ex = await db.from('settings').select('*').eq('key','published').maybeSingle();
+    if(ex.data) { await db.from('settings').update({value:'true'}).eq('key','published'); }
+    else        { await db.from('settings').insert({key:'published', value:'true'}); }
+    published = true;
+    updPub();
+    toast('Results published!', 'ok');
+    hideLoad();
+    setTimeout(function() { showWAPopup(); }, 800);
+  } catch(e) { toast('Error publishing.', 'er'); hideLoad(); }
+}
+
+async function doUnpublish() {
+  showLoad();
+  try { await db.from('settings').update({value:'false'}).eq('key','published'); published = false; updPub(); toast('Results hidden', 'ok'); }
+  catch(e) { toast('Error.', 'er'); }
+  hideLoad();
+}
+
+function updPub() {
+  var b = gEl('pub-banner');
+  var statusDiv = document.createElement('div');
+  var btn = document.createElement('button');
+  btn.className = 'bsm';
+  
+  if(published) {
+    b.className = 'pub-banner pub-on';
+    statusDiv.innerHTML = '<div class="pub-txt">Results Published</div><div class="pub-sub">Students can now see their results.</div>';
+    btn.classList.add('red');
+    btn.textContent = 'Hide Results';
+    btn.onclick = doUnpublish;
+  } else {
+    b.className = 'pub-banner pub-off';
+    statusDiv.innerHTML = '<div class="pub-txt">Results Not Published</div><div class="pub-sub">Students cannot see results yet.</div>';
+    btn.classList.add('teal');
+    btn.textContent = 'Publish Results';
+    btn.onclick = doPublish;
+  }
+  b.innerHTML = '';
+  b.appendChild(statusDiv);
+  b.appendChild(btn);
+}
+
+function showWAPopup() {
+  var msg = 'THE BIG SIXX - UPSA' + '\n\n' + 'Results are now available!' + '\n\n' + 'Your ' + semLabel + ' results have been published.' + '\n\n' + 'Check your results here:' + '\n' + 'https://cudjoemensah5-lab.github.io/THE-BIG-SIXX/' + '\n\n' + 'Login with your Name and Student ID' + '\n\n' + 'Powered by HangOut Publications';
+  var waURL = 'https://wa.me/?text=' + encodeURIComponent(msg);
+  var pop = document.createElement('div');
+  pop.id = 'wa-pop';
+  pop.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:1.5rem;';
+  
+  var inner = document.createElement('div');
+  inner.style.cssText = 'background:#fff;border-radius:20px;padding:1.5rem;width:100%;max-width:380px;';
+  
+  var header = document.createElement('div');
+  header.style.cssText = 'text-align:center;margin-bottom:1rem;';
+  header.innerHTML = '<div style="font-size:2rem;">&#128226;</div><div style="font-weight:800;font-size:1.05rem;margin-top:.4rem;">Notify Your Group</div><div style="font-size:.75rem;color:#718096;margin-top:.2rem;">Send WhatsApp notification</div>';
+  
+  var btn1 = document.createElement('button');
+  btn1.style.cssText = 'width:100%;background:#25D366;color:#fff;border:none;border-radius:12px;padding:.85rem;font-size:.88rem;font-weight:700;cursor:pointer;margin-bottom:.5rem;font-family:Montserrat,sans-serif;display:block;';
+  btn1.textContent = 'Send WhatsApp Message';
+  btn1.onclick = function() { window.open(waURL, '_blank'); document.getElementById('wa-pop').remove(); };
+  
+  var btn2 = document.createElement('button');
+  btn2.style.cssText = 'width:100%;background:none;border:1.5px solid #e2e8f0;border-radius:12px;padding:.7rem;font-size:.8rem;cursor:pointer;color:#718096;font-family:Montserrat,sans-serif;display:block;';
+  btn2.textContent = 'Skip for now';
+  btn2.onclick = function() { document.getElementById('wa-pop').remove(); };
+  
+  inner.appendChild(header);
+  inner.appendChild(btn1);
+  inner.appendChild(btn2);
+  pop.appendChild(inner);
+  document.body.appendChild(pop);
+}
+
+async function saveSem() {
+  var val = gEl('sem-lbl').value.trim();
+  if(!val) return;
+  showLoad();
+  try {
+    var ex = await db.from('settings').select('*').eq('key','sem_label').maybeSingle();
+    if(ex.data) { await db.from('settings').update({value:val}).eq('key','sem_label'); }
+    else        { await db.from('settings').insert({key:'sem_label', value:val}); }
+    semLabel = val;
+    toast('Saved', 'ok');
+  } catch(e) { toast('Error.', 'er'); }
+  hideLoad();
+}
+
+async function archiveSem() {
+  if(!confirm('Archive this semester and start fresh?')) return;
+  showLoad();
+  try {
+    var allSc = (await db.from('scores').select('*')).data || [];
+    var snap = {label:semLabel, date:new Date().toLocaleDateString('en-GB'), students:[]};
+    for(var i = 0; i < students.length; i++) {
+      var st = students[i];
+      var ss = [];
+      for(var j = 0; j < allSc.length; j++) {
+        if(allSc[j].student_id === st.id) ss.push({cid:allSc[j].course_id, score:allSc[j].score});
+      }
+      var vv = [];
+      for(var j = 0; j < ss.length; j++) { if(ss[j].score !== null && ss[j].score !== '') vv.push(parseFloat(ss[j].score)); }
+      snap.students.push({name:st.name, sid:st.student_id, avg:avgArr(vv), cgpa:calcCGPA(ss)});
+    }
+    var hRes = await db.from('settings').select('*').eq('key','history').maybeSingle();
+    var hist = hRes.data ? JSON.parse(hRes.data.value) : [];
+    hist.unshift(snap);
+    if(hRes.data) { await db.from('settings').update({value:JSON.stringify(hist)}).eq('key','history'); }
+    else          { await db.from('settings').insert({key:'history', value:JSON.stringify(hist)}); }
+    await db.from('scores').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+    var pEx = await db.from('settings').select('*').eq('key','published').maybeSingle();
+    if(pEx.data) await db.from('settings').update({value:'false'}).eq('key','published');
+    published = false; localSc = {};
+    updPub(); renderScoreTbl();
+    toast('Archived! Ready for new semester', 'ok');
+    loadHistory();
+  } catch(e) { toast('Error archiving.', 'er'); }
+  hideLoad();
+}
+
+async function loadHistory() {
+  var wrap = gEl('hist-wrap');
+  if(!wrap) return;
+  try {
+    var res = await db.from('settings').select('*').eq('key','history').maybeSingle();
+    if(!res.data || !res.data.value) { wrap.innerHTML = '<div class="txt-gray">No archived semesters yet.</div>'; return; }
+    var hist = JSON.parse(res.data.value);
+    if(!hist.length) { wrap.innerHTML = '<div class="txt-gray">No archived semesters yet.</div>'; return; }
+    var html = '';
+    for(var k = 0; k < hist.length; k++) {
+      var sem = hist[k];
+      html += '<div class="card" style="margin-bottom:.8rem;"><div style="font-weight:800;font-size:.82rem;margin-bottom:.6rem;">' + sem.label + ' - ' + sem.date + '</div>';
+      html += '<div style="overflow-x:auto;"><table><thead><tr><th>Student</th><th>Average</th><th>CGPA</th></tr></thead><tbody>';
+      for(var m = 0; m < sem.students.length; m++) {
+        var s = sem.students[m];
+        html += '<tr><td>' + s.name + '</td>';
+        html += '<td style="font-family:JetBrains Mono,monospace;font-weight:700;color:' + (s.avg !== null && s.avg >= 50 ? 'var(--teal)' : 'var(--red)') + ';">' + (s.avg !== null ? s.avg + '%' : '--') + '</td>';
+        html += '<td style="font-family:JetBrains Mono,monospace;font-weight:700;">' + (s.cgpa || '--') + '</td></tr>';
+      }
+      html += '</tbody></table></div></div>';
+    }
+    wrap.innerHTML = html;
+  } catch(e) { wrap.innerHTML = '<div class="txt-gray">Error loading history.</div>'; }
+}
+
+async function exportCSV() {
+  showLoad();
+  try {
+    var allSc = (await db.from('scores').select('*')).data || [];
+    var csv = 'Student,Student ID,';
+    for(var i = 0; i < courses.length; i++) csv += courses[i].code + ',';
+    csv += 'Avg,CGPA
+';
+    for(var i = 0; i < students.length; i++) {
+      var st = students[i];
+      var ss = [];
+      for(var j = 0; j < allSc.length; j++) { if(allSc[j].student_id === st.id) ss.push(allSc[j]); }
+      var row = [st.name, st.student_id];
+      var vv = [];
+      for(var j = 0; j < courses.length; j++) {
+        var s = null;
+        for(var k = 0; k < ss.length; k++) { if(ss[k].course_id === courses[j].id) { s = ss[k]; break; } }
+        row.push(s ? s.score : '');
+        if(s && s.score !== null) vv.push(parseFloat(s.score));
+      }
+      row.push(vv.length ? Math.round(vv.reduce(function(a,b){return a+b;},0)/vv.length) : '');
+      var scArr = [];
+      for(var j = 0; j < ss.length; j++) scArr.push({cid:ss[j].course_id, score:ss[j].score});
+      row.push(calcCGPA(scArr) || '');
+      csv += row.join(',') + '
+';
+    }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
+    a.download = 'BigSixx_Results.csv';
+    a.click();
+    toast('CSV exported', 'ok');
+  } catch(e) { toast('Error.', 'er'); }
+  hideLoad();
+}
+
+function itab(el, id) {
+  var tabs = document.querySelectorAll('.itab');
+  for(var i = 0; i < tabs.length; i++) tabs[i].classList.remove('on');
+  el.classList.add('on');
+  var panels = ['it-score','it-res','it-lb','it-hist'];
+  for(var i = 0; i < panels.length; i++) gEl(panels[i]).classList.add('hidden');
+  gEl(id).classList.remove('hidden');
+}
+
+function doLogout() {
+  me = null;
+  var sn = gEl('s-name'); if(sn) sn.value = '';
+  var si = gEl('s-id');   if(si) si.value = '';
+  goTo('landing');
+}
+</script>
+</body>
+</html>
